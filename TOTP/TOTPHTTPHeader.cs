@@ -91,6 +91,63 @@ namespace org.GraphDefined.Vanaheimr.TOTP
         #endregion
 
 
+        #region (static) Format  (Type, Value) / TryFormat
+
+        /// <summary>
+        /// Format a standalone <c>TOTP</c> HTTP request header value (<c>0 &lt;token&gt;</c>
+        /// or <c>1 &lt;token&gt;</c>, spec section 6.1).
+        /// </summary>
+        /// <param name="Type">Whether the token is raw (0) or TLS channel-bound (1).</param>
+        /// <param name="Value">The TOTP token (1*VCHAR, visible ASCII 0x21..0x7E).</param>
+        public static String Format(TOTPHTTPHeaderType  Type,
+                                    String              Value)
+        {
+            if (TryFormat(Type, Value, out var formatted, out var errorResponse))
+                return formatted;
+
+            throw new ArgumentException(errorResponse, nameof(Value));
+        }
+
+        /// <summary>
+        /// Try to format a standalone <c>TOTP</c> HTTP request header value (spec section 6.1).
+        /// </summary>
+        public static Boolean TryFormat(TOTPHTTPHeaderType                  Type,
+                                        String?                             Value,
+                                        [NotNullWhen(true)]  out String?    Formatted,
+                                        [NotNullWhen(false)] out String?    ErrorResponse)
+        {
+
+            Formatted = null;
+
+            if (Type != TOTPHTTPHeaderType.RAW && Type != TOTPHTTPHeaderType.TLSChannelBinding)
+            {
+                ErrorResponse = "The TOTP HTTP header type must be RAW (0) or TLSChannelBinding (1)!";
+                return false;
+            }
+
+            if (String.IsNullOrEmpty(Value))
+            {
+                ErrorResponse = "The TOTP value must not be null or empty!";
+                return false;
+            }
+
+            foreach (var c in Value)
+            {
+                if (c < 0x21 || c > 0x7E)
+                {
+                    ErrorResponse = "The TOTP value must contain visible ASCII characters only!";
+                    return false;
+                }
+            }
+
+            ErrorResponse = null;
+            Formatted     = $"{(Byte) Type} {Value}";
+            return true;
+
+        }
+
+        #endregion
+
         #region (static) Parse   (Text)
 
         /// <summary>

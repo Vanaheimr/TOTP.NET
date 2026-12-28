@@ -483,6 +483,63 @@ namespace org.GraphDefined.Vanaheimr.TOTP
 
         #endregion
 
+        #region ProcessURLTemplate
+
+        /// <summary>
+        /// Expand OCPP / Open Charging Cloud URL template placeholders case-insensitively
+        /// (<c>{TOTP}</c>, <c>{version}</c>, <c>{chargingstationid}</c>, <c>{evseId}</c>/<c>{evse}</c>,
+        /// <c>{connectorId}</c>, <c>{evRoamingEVSEId}</c>/<c>{roamingevseid}</c>, <c>{maxPower}</c>,
+        /// <c>{maxEnergy}</c>, <c>{maxTime}</c>, <c>{maxSoC}</c>, <c>{maxCost}</c>, <c>{tariffId}</c>,
+        /// <c>{chargingProfile}</c>, <c>{endTime}</c>, <c>{uiLanguage}</c>, <c>{currency}</c>, <c>{signature}</c>).
+        /// </summary>
+        public static String ProcessURLTemplate(String   URLTemplate,
+                                                String   TOTP,
+                                                String?  Version             = null,
+                                                String?  ChargingStationId   = null,
+                                                String?  EVSEId              = null,
+                                                String?  ConnectorId         = null,
+                                                String?  EVRoamingEVSEId     = null,
+                                                String?  MaxPower            = null,
+                                                String?  MaxEnergy           = null,
+                                                String?  MaxTime             = null,
+                                                String?  MaxSoC              = null,
+                                                String?  MaxCost             = null,
+                                                String?  TariffId            = null,
+                                                String?  ChargingProfile     = null,
+                                                String?  EndTime             = null,
+                                                String?  UILanguage          = null,
+                                                String?  Currency            = null,
+                                                String?  Signature           = null)
+        {
+
+            ArgumentNullException.ThrowIfNull(URLTemplate);
+            ArgumentNullException.ThrowIfNull(TOTP);
+
+            return URLTemplate
+                       .Replace("{TOTP}",              TOTP,                    StringComparison.OrdinalIgnoreCase)
+                       .Replace("{version}",           Version            ?? "", StringComparison.OrdinalIgnoreCase)
+                       .Replace("{chargingstationid}", ChargingStationId  ?? "", StringComparison.OrdinalIgnoreCase)
+                       .Replace("{evseId}",            EVSEId             ?? "", StringComparison.OrdinalIgnoreCase)
+                       .Replace("{evse}",              EVSEId             ?? "", StringComparison.OrdinalIgnoreCase)
+                       .Replace("{connectorId}",       ConnectorId        ?? "", StringComparison.OrdinalIgnoreCase)
+                       .Replace("{evRoamingEVSEId}",   EVRoamingEVSEId    ?? "", StringComparison.OrdinalIgnoreCase)
+                       .Replace("{roamingevseid}",     EVRoamingEVSEId    ?? "", StringComparison.OrdinalIgnoreCase)
+                       .Replace("{maxPower}",          MaxPower           ?? "", StringComparison.OrdinalIgnoreCase)
+                       .Replace("{maxEnergy}",         MaxEnergy          ?? "", StringComparison.OrdinalIgnoreCase)
+                       .Replace("{maxTime}",           MaxTime            ?? "", StringComparison.OrdinalIgnoreCase)
+                       .Replace("{maxSoC}",            MaxSoC             ?? "", StringComparison.OrdinalIgnoreCase)
+                       .Replace("{maxCost}",           MaxCost            ?? "", StringComparison.OrdinalIgnoreCase)
+                       .Replace("{tariffId}",          TariffId           ?? "", StringComparison.OrdinalIgnoreCase)
+                       .Replace("{chargingProfile}",   ChargingProfile    ?? "", StringComparison.OrdinalIgnoreCase)
+                       .Replace("{endTime}",           EndTime            ?? "", StringComparison.OrdinalIgnoreCase)
+                       .Replace("{uiLanguage}",        UILanguage         ?? "", StringComparison.OrdinalIgnoreCase)
+                       .Replace("{currency}",          Currency           ?? "", StringComparison.OrdinalIgnoreCase)
+                       .Replace("{signature}",         Signature          ?? "", StringComparison.OrdinalIgnoreCase);
+
+        }
+
+        #endregion
+
     }
 
 }

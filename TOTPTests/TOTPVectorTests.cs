@@ -33,7 +33,8 @@ namespace org.GraphDefined.Vanaheimr.TOTP.Tests
 
         private static readonly HashSet<String> Capabilities = [
             "tlsChannelBinding",
-            "httpAuthentication"
+            "httpAuthentication",
+            "httpTotpHeader"
         ];
 
         private static readonly JsonSerializerOptions JsonOptions = new () {
@@ -128,11 +129,59 @@ namespace org.GraphDefined.Vanaheimr.TOTP.Tests
             public override String ToString() => Id;
         }
 
+        public sealed record InvalidAuthInput(
+            [property: JsonPropertyName("id")]    String       Id,
+            [property: JsonPropertyName("input")] Credentials  Input
+        )
+        {
+            public override String ToString() => Id;
+        }
+
         public sealed record HttpAuthFile(
-            [property: JsonPropertyName("requires")]       List<String>?          Requires,
-            [property: JsonPropertyName("vectors")]        List<RoundTripVector>  Vectors,
-            [property: JsonPropertyName("parseVectors")]   List<ParseVector>      ParseVectors,
-            [property: JsonPropertyName("invalidHeaders")] List<InvalidHeader>    InvalidHeaders
+            [property: JsonPropertyName("requires")]       List<String>?            Requires,
+            [property: JsonPropertyName("vectors")]        List<RoundTripVector>    Vectors,
+            [property: JsonPropertyName("parseVectors")]   List<ParseVector>        ParseVectors,
+            [property: JsonPropertyName("invalidHeaders")] List<InvalidHeader>      InvalidHeaders,
+            [property: JsonPropertyName("invalidInputs")]  List<InvalidAuthInput>?  InvalidInputs
+        );
+
+        public sealed record HeaderPair(
+            [property: JsonPropertyName("type")]  Int32   Type,
+            [property: JsonPropertyName("value")] String  Value
+        );
+
+        public sealed record HeaderRoundTripVector(
+            [property: JsonPropertyName("id")]       String          Id,
+            [property: JsonPropertyName("input")]    HeaderPair      Input,
+            [property: JsonPropertyName("expected")] HeaderExpected  Expected
+        )
+        {
+            public override String ToString() => Id;
+        }
+
+        public sealed record HeaderParseVector(
+            [property: JsonPropertyName("id")]       String      Id,
+            [property: JsonPropertyName("header")]   String      Header,
+            [property: JsonPropertyName("expected")] HeaderPair  Expected
+        )
+        {
+            public override String ToString() => Id;
+        }
+
+        public sealed record HeaderInvalidInput(
+            [property: JsonPropertyName("id")]    String      Id,
+            [property: JsonPropertyName("input")] HeaderPair  Input
+        )
+        {
+            public override String ToString() => Id;
+        }
+
+        public sealed record HttpHeaderFile(
+            [property: JsonPropertyName("requires")]       List<String>?                Requires,
+            [property: JsonPropertyName("vectors")]        List<HeaderRoundTripVector>  Vectors,
+            [property: JsonPropertyName("parseVectors")]   List<HeaderParseVector>      ParseVectors,
+            [property: JsonPropertyName("invalidHeaders")] List<InvalidHeader>          InvalidHeaders,
+            [property: JsonPropertyName("invalidInputs")]  List<HeaderInvalidInput>     InvalidInputs
         );
 
         public static IEnumerable<GenerationVector> GenerationVectors()
@@ -149,6 +198,21 @@ namespace org.GraphDefined.Vanaheimr.TOTP.Tests
 
         public static IEnumerable<InvalidHeader> HttpAuthInvalidHeaders()
             => Load<HttpAuthFile>("totp-http-auth-vectors.json").InvalidHeaders;
+
+        public static IEnumerable<InvalidAuthInput> HttpAuthInvalidInputs()
+            => Load<HttpAuthFile>("totp-http-auth-vectors.json").InvalidInputs ?? [];
+
+        public static IEnumerable<HeaderRoundTripVector> HttpHeaderRoundTripVectors()
+            => Load<HttpHeaderFile>("totp-http-header-vectors.json").Vectors;
+
+        public static IEnumerable<HeaderParseVector> HttpHeaderParseVectors()
+            => Load<HttpHeaderFile>("totp-http-header-vectors.json").ParseVectors;
+
+        public static IEnumerable<InvalidHeader> HttpHeaderInvalidHeaders()
+            => Load<HttpHeaderFile>("totp-http-header-vectors.json").InvalidHeaders;
+
+        public static IEnumerable<HeaderInvalidInput> HttpHeaderInvalidInputs()
+            => Load<HttpHeaderFile>("totp-http-header-vectors.json").InvalidInputs;
 
         [TestCaseSource(nameof(GenerationVectors))]
         public void GenerationVector_MatchesCanonicalExpected(GenerationVector Vector)
@@ -267,6 +331,63 @@ namespace org.GraphDefined.Vanaheimr.TOTP.Tests
         {
 
             Assert.That(TOTPAuthorization.TryParse(Vector.Header, out _), Is.False, Vector.Id);
+
+        }
+
+        [TestCaseSource(nameof(HttpAuthInvalidInputs))]
+        public void HttpAuthInvalidInput_IsRejected(InvalidAuthInput Vector)
+        {
+
+            Assert.That(TOTPAuthorization.TryFormat(Vector.Input.Login, Vector.Input.Totp, out _), Is.False, Vector.Id);
+
+        }
+
+        [TestCaseSource(nameof(HttpHeaderRoundTripVectors))]
+        public void HttpHeaderRoundTripVector_Matches(HeaderRoundTripVector Vector)
+        {
+
+            var type   = (TOTPHTTPHeaderType) Vector.Input.Type;
+            var header = TOTPHTTPHeader.Format(type, Vector.Input.Value);
+            var parsed = TOTPHTTPHeader.Parse(header);
+
+            Assert.Multiple(() => {
+                Assert.That(header,               Is.EqualTo(Vector.Expected.Header));
+                Assert.That((Int32) parsed.Type,  Is.EqualTo(Vector.Input.Type));
+                Assert.That(parsed.Value,         Is.EqualTo(Vector.Input.Value));
+            });
+
+        }
+
+        [TestCaseSource(nameof(HttpHeaderParseVectors))]
+        public void HttpHeaderParseVector_Matches(HeaderParseVector Vector)
+        {
+
+            Assert.That(TOTPHTTPHeader.TryParse(Vector.Header, out var parsed, out _), Is.True, Vector.Id);
+
+            Assert.Multiple(() => {
+                Assert.That((Int32) parsed!.Type, Is.EqualTo(Vector.Expected.Type));
+                Assert.That(parsed.Value,         Is.EqualTo(Vector.Expected.Value));
+            });
+
+        }
+
+        [TestCaseSource(nameof(HttpHeaderInvalidHeaders))]
+        public void HttpHeaderInvalidHeader_IsRejected(InvalidHeader Vector)
+        {
+
+            Assert.That(TOTPHTTPHeader.TryParse(Vector.Header, out _, out _), Is.False, Vector.Id);
+
+        }
+
+        [TestCaseSource(nameof(HttpHeaderInvalidInputs))]
+        public void HttpHeaderInvalidInput_IsRejected(HeaderInvalidInput Vector)
+        {
+
+            Assert.That(
+                TOTPHTTPHeader.TryFormat((TOTPHTTPHeaderType) Vector.Input.Type, Vector.Input.Value, out _, out _),
+                Is.False,
+                Vector.Id
+            );
 
         }
 
