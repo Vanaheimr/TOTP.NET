@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="TOTP/TOTP.csproj" />
+  <Project Path="TOTPTests/TOTPTests.csproj" />
+</Solution>

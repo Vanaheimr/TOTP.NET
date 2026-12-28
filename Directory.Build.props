@@ -1,0 +1,63 @@
+<Project>
+
+  <!--
+    MSBuild stops at the first Directory.Build.props it finds walking up, so
+    without this line the existence of this file hides any other above it.
+    Imported first, so that whatever is set here still has the last word.
+  -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))"
+          Condition="Exists($([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../')))" />
+
+  <Target Name="StampGitProvenance"
+          BeforeTargets="GetAssemblyAttributes">
+
+    <Exec Command="git -C &quot;$(MSBuildProjectDirectory)&quot; rev-parse --show-toplevel"
+          ConsoleToMSBuild="true"
+          StandardOutputImportance="low"
+          StandardErrorImportance="low"
+          ContinueOnError="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_GitToplevel" />
+      <Output TaskParameter="ExitCode"      PropertyName="_GitToplevelExitCode" />
+    </Exec>
+
+    <Exec Command="git -C &quot;$(MSBuildProjectDirectory)&quot; rev-parse HEAD"
+          ConsoleToMSBuild="true"
+          StandardOutputImportance="low"
+          StandardErrorImportance="low"
+          ContinueOnError="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_GitHead" />
+      <Output TaskParameter="ExitCode"      PropertyName="_GitHeadExitCode" />
+    </Exec>
+
+    <Exec Command="git -C &quot;$(MSBuildProjectDirectory)&quot; status --porcelain"
+          ConsoleToMSBuild="true"
+          StandardOutputImportance="low"
+          StandardErrorImportance="low"
+          ContinueOnError="true">
+      <Output TaskParameter="ConsoleOutput" ItemName="_GitStatusLine" />
+      <Output TaskParameter="ExitCode"      PropertyName="_GitStatusExitCode" />
+    </Exec>
+
+    <PropertyGroup>
+      <_GitChangedFiles>@(_GitStatusLine->Count())</_GitChangedFiles>
+      <_GitRepository Condition="'$(_GitToplevelExitCode)' == '0' and '$(_GitToplevel)' != ''">$([System.IO.Path]::GetFileName($(_GitToplevel.Trim())))</_GitRepository>
+      <_GitRepository Condition="'$(_GitRepository)' == ''">unknown</_GitRepository>
+      <_GitCommit     Condition="'$(_GitHeadExitCode)' == '0' and '$(_GitHead)' != ''">$(_GitHead.Trim())</_GitCommit>
+      <_GitCommit     Condition="'$(_GitCommit)' != '' and ('$(_GitStatusExitCode)' != '0' or '$(_GitChangedFiles)' != '0')">$(_GitCommit)-dirty</_GitCommit>
+      <_GitCommit     Condition="'$(_GitCommit)' == ''">unknown</_GitCommit>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+        <_Parameter1>GitRepository</_Parameter1>
+        <_Parameter2>$(_GitRepository)</_Parameter2>
+      </AssemblyAttribute>
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+        <_Parameter1>GitCommit</_Parameter1>
+        <_Parameter2>$(_GitCommit)</_Parameter2>
+      </AssemblyAttribute>
+    </ItemGroup>
+
+  </Target>
+
+</Project>

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Features>$(Features);runtime-async=on</Features>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors Condition="'$(Configuration)' == 'Release'">true</TreatWarningsAsErrors>
+    <AssemblyName>org.GraphDefined.Vanaheimr.TOTP</AssemblyName>
+    <RootNamespace>org.GraphDefined.Vanaheimr.TOTP</RootNamespace>
+    <Description>Open Charging Technology Time-based One-Time Passwords (TOTP) for dynamic QR codes (OCPP 2.1), HTTP authentication and TLS v1.3 channel binding.</Description>
+    <Authors>GraphDefined GmbH</Authors>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/Vanaheimr/TOTP.NET</RepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="org.GraphDefined.Vanaheimr.TOTP.Tests" />
+  </ItemGroup>
+
+</Project>

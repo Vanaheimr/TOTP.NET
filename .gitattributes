@@ -1,0 +1,2 @@
+# The conformance vectors are vendored byte for byte.
+TOTPTests/TestVectors/*.json text eol=lf
