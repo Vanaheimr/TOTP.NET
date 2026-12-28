@@ -1,4 +1,4 @@
-# Time-based One-Time Passwords (TOTPs) for .NET
+# Time-based One-Time Passwords (TOTPs) for C# / .NET
 
 [![CI](https://github.com/Vanaheimr/TOTP.NET/actions/workflows/ci.yml/badge.svg)](https://github.com/Vanaheimr/TOTP.NET/actions/workflows/ci.yml)
 [![Nightly](https://github.com/Vanaheimr/TOTP.NET/actions/workflows/nightly.yml/badge.svg)](https://github.com/Vanaheimr/TOTP.NET/actions/workflows/nightly.yml)
