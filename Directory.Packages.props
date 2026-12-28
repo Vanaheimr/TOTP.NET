@@ -5,7 +5,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Test dependencies (TOTPTests) — TOTP itself has zero runtime NuGet dependencies. -->
+    <!-- Runtime fallback for HMAC-SHA3 on platforms where .NET's native HMACSHA3_* is unsupported (e.g. macOS). -->
+    <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
+
+    <!-- Test dependencies (TOTPTests). -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk"  Version="18.13.0" />
     <PackageVersion Include="NUnit"                   Version="5.0.0" />
     <PackageVersion Include="NUnit.Analyzers"         Version="4.16.0" />

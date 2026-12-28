@@ -168,7 +168,7 @@ namespace org.GraphDefined.Vanaheimr.TOTP
                                             nameof(TOTPTimestamp));
 
             if (!Enum.IsDefined(algorithm))
-                throw new ArgumentException("The hash algorithm must be one of: sha256, sha384, sha512!",
+                throw new ArgumentException(TOTPHashAlgorithmExtensions.UnknownHashAlgorithmErrorMessage,
                                             nameof(HashAlgorithm));
 
             if (String.IsNullOrEmpty(trimmedAlpha))

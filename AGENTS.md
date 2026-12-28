@@ -12,8 +12,10 @@ in line with that RFC.
 - **The token derivation is frozen.** Deployed verifiers and printed QR codes
   depend on every byte of it. Modulo bias, hash-as-ring-buffer and epoch
   wraparound are part of the format: document them, never fix them.
-- **Zero runtime NuGet dependencies.** No Hermod, no Styx, no Newtonsoft.Json
-  under `TOTP/`. Hermod- and Styx-specific adapters live in
+- **Minimal runtime NuGet dependencies.** No Hermod, no Styx, no Newtonsoft.Json
+  under `TOTP/` — only `BouncyCastle.Cryptography` as a temporary fallback for
+  HMAC-SHA3 on platforms where .NET's native `HMACSHA3_*` is unsupported (e.g.
+  macOS). Hermod- and Styx-specific adapters live in
   [Vanaheimr/Hermod](https://github.com/Vanaheimr/Hermod).
 - **The specification decides, not this code.** It lives in
   [Whitepapers → TimeBasedOneTimePasswords](https://github.com/OpenChargingTechnology/Whitepapers/tree/master/TimeBasedOneTimePasswords):

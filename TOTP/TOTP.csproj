@@ -15,6 +15,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Temporary fallback for HMAC-SHA3 on platforms without native OS support (e.g. macOS). -->
+    <PackageReference Include="BouncyCastle.Cryptography" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="org.GraphDefined.Vanaheimr.TOTP.Tests" />
   </ItemGroup>
 

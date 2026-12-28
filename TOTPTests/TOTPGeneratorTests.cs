@@ -99,6 +99,59 @@ namespace org.GraphDefined.Vanaheimr.TOTP.Tests
             });
         }
 
+        [Test]
+        public void HashAlgorithm_ParsesAndFormatsSHA2AndSHA3()
+        {
+            Assert.Multiple(() => {
+                Assert.That(TOTPHashAlgorithmExtensions.TryParse("sha3-256",       out var s3_256), Is.True);
+                Assert.That(s3_256,                                                                 Is.EqualTo(TOTPHashAlgorithm.SHA3_256));
+                Assert.That(TOTPHashAlgorithmExtensions.TryParse("SHA3_384",       out var s3_384), Is.True);
+                Assert.That(s3_384,                                                                 Is.EqualTo(TOTPHashAlgorithm.SHA3_384));
+                Assert.That(TOTPHashAlgorithmExtensions.TryParse("HMAC-SHA3-512",  out var s3_512), Is.True);
+                Assert.That(s3_512,                                                                 Is.EqualTo(TOTPHashAlgorithm.SHA3_512));
+                Assert.That(TOTPHashAlgorithm.SHA3_256.AsText(),                                    Is.EqualTo("sha3-256"));
+                Assert.That(TOTPHashAlgorithm.SHA3_384.AsText(),                                    Is.EqualTo("sha3-384"));
+                Assert.That(TOTPHashAlgorithm.SHA3_512.AsText(),                                    Is.EqualTo("sha3-512"));
+            });
+        }
+
+        [Test]
+        public void BouncyCastleSHA3Fallback_MatchesNativeHMACSHA3()
+        {
+            var key = "secure!Charging!"u8.ToArray();
+            var msg = new Byte[] { 0x00, 0x00, 0x00, 0x00, 0x03, 0x67, 0x20, 0xAF };
+
+            using var bc256 = TOTPHashAlgorithmExtensions.CreateBouncyCastleSHA3HMAC(256, key);
+            using var bc384 = TOTPHashAlgorithmExtensions.CreateBouncyCastleSHA3HMAC(384, key);
+            using var bc512 = TOTPHashAlgorithmExtensions.CreateBouncyCastleSHA3HMAC(512, key);
+
+            var d256 = bc256.ComputeHash(msg);
+            var d384 = bc384.ComputeHash(msg);
+            var d512 = bc512.ComputeHash(msg);
+
+            Assert.Multiple(() => {
+                Assert.That(d256, Has.Length.EqualTo(32));
+                Assert.That(d384, Has.Length.EqualTo(48));
+                Assert.That(d512, Has.Length.EqualTo(64));
+
+                if (System.Security.Cryptography.HMACSHA3_256.IsSupported)
+                {
+                    using var nat256 = new System.Security.Cryptography.HMACSHA3_256(key);
+                    Assert.That(d256, Is.EqualTo(nat256.ComputeHash(msg)));
+                }
+                if (System.Security.Cryptography.HMACSHA3_384.IsSupported)
+                {
+                    using var nat384 = new System.Security.Cryptography.HMACSHA3_384(key);
+                    Assert.That(d384, Is.EqualTo(nat384.ComputeHash(msg)));
+                }
+                if (System.Security.Cryptography.HMACSHA3_512.IsSupported)
+                {
+                    using var nat512 = new System.Security.Cryptography.HMACSHA3_512(key);
+                    Assert.That(d512, Is.EqualTo(nat512.ComputeHash(msg)));
+                }
+            });
+        }
+
     }
 
 }
