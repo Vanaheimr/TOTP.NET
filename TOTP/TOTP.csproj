@@ -6,6 +6,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors Condition="'$(Configuration)' == 'Release'">true</TreatWarningsAsErrors>
+    <Version>0.1.0</Version>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <AssemblyName>org.GraphDefined.Vanaheimr.TOTP</AssemblyName>
     <RootNamespace>org.GraphDefined.Vanaheimr.TOTP</RootNamespace>
     <Description>Open Charging Technology Time-based One-Time Passwords (TOTP) for dynamic QR codes (OCPP 2.1), HTTP authentication and TLS v1.3 channel binding.</Description>
@@ -15,6 +20,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
     <!-- Temporary fallback for HMAC-SHA3 on platforms without native OS support (e.g. macOS). -->
     <PackageReference Include="BouncyCastle.Cryptography" />
   </ItemGroup>

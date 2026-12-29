@@ -10,6 +10,8 @@ verified against the vendored conformance vectors on every run.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-29
+
 ### Added
 
 - Standalone .NET 11 library extracted from

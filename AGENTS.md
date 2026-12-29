@@ -1,6 +1,6 @@
 # TOTP.NET
 
-The standalone, zero-dependency .NET implementation of the Open Charging
+The standalone .NET implementation of the Open Charging
 Technology TOTP token format (v1.0) and HTTP authentication bindings (v1.0):
 `TOTPGenerator`, `TOTPHashAlgorithm`, `TOTPAuthorization`, and `TOTPHTTPHeader`.
 
