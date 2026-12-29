@@ -184,6 +184,38 @@ namespace org.GraphDefined.Vanaheimr.TOTP.Tests
             [property: JsonPropertyName("invalidInputs")]  List<HeaderInvalidInput>     InvalidInputs
         );
 
+        public sealed record UrlTemplateParamsData(
+            [property: JsonPropertyName("version")]            String? Version,
+            [property: JsonPropertyName("chargingStationId")]  String? ChargingStationId,
+            [property: JsonPropertyName("evseId")]             String? EvseId,
+            [property: JsonPropertyName("connectorId")]        String? ConnectorId,
+            [property: JsonPropertyName("evRoamingEVSEId")]    String? EvRoamingEVSEId
+        );
+
+        public sealed record UrlTemplateConfigData(
+            [property: JsonPropertyName("sharedSecret")]   String  SharedSecret,
+            [property: JsonPropertyName("validityTime")]   Double? ValidityTime,
+            [property: JsonPropertyName("length")]         UInt32? Length,
+            [property: JsonPropertyName("alphabet")]       String? Alphabet,
+            [property: JsonPropertyName("hashAlgorithm")]  String? HashAlgorithm
+        );
+
+        public sealed record UrlTemplateVector(
+            [property: JsonPropertyName("id")]         String                 Id,
+            [property: JsonPropertyName("template")]   String                 Template,
+            [property: JsonPropertyName("expected")]   String                 Expected,
+            [property: JsonPropertyName("params")]     UrlTemplateParamsData  Params,
+            [property: JsonPropertyName("config")]     UrlTemplateConfigData  Config,
+            [property: JsonPropertyName("timestamp")]  Int64                  Timestamp
+        )
+        {
+            public override String ToString() => Id;
+        }
+
+        public sealed record UrlTemplateFile(
+            [property: JsonPropertyName("vectors")] List<UrlTemplateVector> Vectors
+        );
+
         public static IEnumerable<GenerationVector> GenerationVectors()
             => Load<VectorFile<GenerationVector>>("totp-test-vectors.json").Vectors;
 
@@ -213,6 +245,12 @@ namespace org.GraphDefined.Vanaheimr.TOTP.Tests
 
         public static IEnumerable<HeaderInvalidInput> HttpHeaderInvalidInputs()
             => Load<HttpHeaderFile>("totp-http-header-vectors.json").InvalidInputs;
+
+        public static IEnumerable<UrlTemplateVector> UrlTemplateVectors()
+            => Load<UrlTemplateFile>("totp-url-template-vectors.json").Vectors;
+
+        public static IEnumerable<UrlTemplateVector> OcppV1Vectors()
+            => Load<UrlTemplateFile>("totp-ocpp-v1-vectors.json").Vectors;
 
         [TestCaseSource(nameof(GenerationVectors))]
         public void GenerationVector_MatchesCanonicalExpected(GenerationVector Vector)
@@ -388,6 +426,50 @@ namespace org.GraphDefined.Vanaheimr.TOTP.Tests
                 Is.False,
                 Vector.Id
             );
+
+        }
+
+        [TestCaseSource(nameof(UrlTemplateVectors))]
+        public void UrlTemplateVector_MatchesCanonicalExpected(UrlTemplateVector Vector)
+            => AssertUrlVector(Vector);
+
+        [TestCaseSource(nameof(OcppV1Vectors))]
+        public void OcppV1Vector_MatchesCanonicalExpected(UrlTemplateVector Vector)
+            => AssertUrlVector(Vector);
+
+        private static void AssertUrlVector(UrlTemplateVector Vector)
+        {
+
+            var cfg       = Vector.Config;
+            var timestamp = DateTimeOffset.FromUnixTimeMilliseconds(Vector.Timestamp);
+
+            TOTPHashAlgorithm? alg = null;
+            if (cfg.HashAlgorithm is not null)
+            {
+                Assert.That(TOTPHashAlgorithmExtensions.TryParse(cfg.HashAlgorithm, out var parsed), Is.True);
+                alg = parsed;
+            }
+
+            var token = TOTPGenerator.GenerateTOTPs(
+                            cfg.SharedSecret,
+                            cfg.ValidityTime is Double v ? TimeSpan.FromSeconds(v) : null,
+                            cfg.Length,
+                            cfg.Alphabet,
+                            timestamp,
+                            HashAlgorithm: alg
+                        ).Current;
+
+            var url = TOTPGenerator.ProcessURLTemplate(
+                          Vector.Template,
+                          token,
+                          Version:           Vector.Params.Version,
+                          ChargingStationId: Vector.Params.ChargingStationId,
+                          EVSEId:            Vector.Params.EvseId,
+                          ConnectorId:       Vector.Params.ConnectorId,
+                          EVRoamingEVSEId:   Vector.Params.EvRoamingEVSEId
+                      );
+
+            Assert.That(url, Is.EqualTo(Vector.Expected), Vector.Id);
 
         }
 
